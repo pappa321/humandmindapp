@@ -34,11 +34,22 @@
 <body>
 
   <!-- Az Apps Script web app /exec címe (Deploy > Manage deployments > Web app URL). Ha másik telepítést használsz, ezt cseréld le. -->
-  <iframe title="Konzultációk"
-          src="https://script.google.com/macros/s/AKfycbzJ9VJdPJJAtuGwyOvUFmjaqA-hy_FTbpUMPGVRU_QD-80rqRdqh0zMRjOEdV3QQNOe/exec"
+  <iframe id="app" title="Konzultációk"
+          src="https://script.google.com/macros/s/AKfycbxyCjaBnYHgMQ5oS5Dz0E18aGaKkHgDwckrdHb3pmt_AsYP8UDThAN1d_f7TGgBRBFk/exec"
           allow="clipboard-read; clipboard-write; fullscreen"></iframe>
 
   <script>
+    // Ha az app tartósan nem éri el a szervert (pl. a telefon háttérből visszatérve), kérheti az iframe újratöltését.
+    // Legfeljebb percenként egyszer, és csak a Google saját oldalairól érkező üzenetre.
+    window.addEventListener('message', function (e) {
+      if (!e.data || e.data.kn !== 'reload') return;
+      var host = ''; try { host = new URL(e.origin).hostname; } catch (x) {}
+      if (!/(^|\.)googleusercontent\.com$|(^|\.)google\.com$/.test(host)) return;
+      var now = Date.now(), last = Number(sessionStorage.getItem('kn_reload') || 0);
+      if (now - last < 60000) return;
+      sessionStorage.setItem('kn_reload', String(now));
+      var f = document.getElementById('app'); f.src = f.src;
+    });
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js');
     }
